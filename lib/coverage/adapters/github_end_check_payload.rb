@@ -25,25 +25,34 @@ module Adapters
 
     # TODO: removed (by #{@coverage_results.minimum_coverage_type})
     def summary
-      detailed_summary = ""
-      detailed_summary = "* #{@coverage_detailed_results.minimum_coverage} minimum coverage per file" if @coverage_detailed_results.enabled?
-
       <<~SUMMARY
         * #{@coverage_results.covered_percent}% covered
         * #{@coverage_results.minimum_coverage}% minimum coverage for suite
-        #{detailed_summary}
+        #{per_file_summary}
       SUMMARY
     end
 
-    def text
+    def details_markdown
       if @coverage_detailed_results.enabled? && !@coverage_detailed_results.passed?
         build_detailed_markdown_results
-      else
-        "No details to show"
       end
     end
 
+    def text
+      details_markdown || "No details to show"
+    end
+
     private
+
+    def per_file_summary
+      if @coverage_detailed_results.enabled?
+        "* #{@coverage_detailed_results.minimum_coverage} minimum coverage per file"
+      elsif @coverage_detailed_results.skipped?
+        "* Per-file check skipped: #{@coverage_detailed_results.skip_reason}"
+      else
+        ""
+      end
+    end
 
     def build_detailed_markdown_results
       text_results = <<~TEXT

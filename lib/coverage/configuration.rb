@@ -14,9 +14,9 @@ class Configuration
     ENV.fetch('INPUT_MINIMUM_SUITE_COVERAGE', '90')
   end
 
-  # Requires simplecov-json results
   def self.minimum_file_coverage
-    ENV.fetch('INPUT_MINIMUM_FILE_COVERAGE', '70')
+    value = ENV['INPUT_MINIMUM_FILE_COVERAGE']
+    value.strip unless value.nil? || value.strip.empty?
   end
 
   def self.on_fail_status
@@ -33,6 +33,10 @@ class Configuration
 
   def self.github_sha
     Utils::RetrieveCommitSha.call
+  end
+
+  def self.github_step_summary
+    ENV['GITHUB_STEP_SUMMARY']
   end
 
   def self.debug_mode?
